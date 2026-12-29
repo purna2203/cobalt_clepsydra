@@ -1,5 +1,7 @@
 export const GAME_STATES = Object.freeze({
   MENU: "menu",
+  HOWTO: "howto",
+  SETTINGS: "settings",
   PLAYING: "playing",
   PAUSED: "paused",
   GAMEOVER: "gameover",
@@ -33,4 +35,3 @@ export class GameStateManager {
     return () => this.listeners.delete(listener);
   }
 }
-

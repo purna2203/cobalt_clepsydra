@@ -37,31 +37,91 @@
     <main class="stage">
       <canvas id="game-canvas" width="960" height="540" aria-label="Game canvas"></canvas>
 
-      <div id="overlay-menu" class="overlay is-visible">
-        <div class="panel">
-          <img src="assets/images/clepsydra-emblem.svg" alt="Cobalt Clepsydra emblem" class="panel-emblem" />
+      <!-- Main Menu -->
+      <div id="overlay-menu" class="overlay is-visible" role="dialog" aria-label="Main Menu">
+        <div class="panel panel-menu">
+          <img src="assets/images/clepsydra-emblem.svg" alt="Cobalt Clepsydra logo" class="panel-emblem" />
           <h1>Cobalt Clepsydra</h1>
-          <p class="panel-subtitle">Catch the falling cobalt drops before the vessel runs dry.</p>
-          <button id="start-btn" class="btn btn-primary" type="button">Start Game</button>
-          <p class="controls-hint">Move: Arrow Keys / A &amp; D &bull; Pause: P / Space</p>
-        </div>
-      </div>
-
-      <div id="overlay-pause" class="overlay">
-        <div class="panel">
-          <h2>Paused</h2>
-          <div class="panel-actions">
-            <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
-            <button id="restart-btn" class="btn btn-secondary" type="button">Restart</button>
+          <div class="meta-badges">
+            <span class="badge">Category: <strong>Action</strong></span>
+            <span class="badge">Difficulty: <strong>Easy</strong></span>
+          </div>
+          <p class="panel-subtitle">Descend into the cobalt mine and keep the water-clock vessel full.</p>
+          <div class="menu-buttons">
+            <button id="start-btn" class="btn btn-primary" type="button">Play</button>
+            <button id="howto-btn" class="btn btn-secondary" type="button">How to Play</button>
+            <button id="settings-btn" class="btn btn-secondary" type="button">Settings</button>
+            <button id="exit-btn" class="btn btn-ghost" type="button">Exit</button>
           </div>
         </div>
       </div>
 
-      <div id="overlay-gameover" class="overlay">
+      <!-- How to Play -->
+      <div id="overlay-howto" class="overlay" role="dialog" aria-label="How to Play">
+        <div class="panel panel-wide">
+          <h2>How to Play</h2>
+          <div class="howto-grid">
+            <div class="howto-card">
+              <h3>Controls</h3>
+              <p><strong>Arrow Keys</strong> or <strong>A / D</strong> to slide the metallic basin left and right. Press <strong>P</strong> or <strong>Space</strong> to pause.</p>
+            </div>
+            <div class="howto-card">
+              <h3>Water-Drip Mechanism</h3>
+              <p>Luminous <strong>cobalt drops</strong> drip from the mine ceiling. Catching each drop refills your clepsydra timer and awards points.</p>
+            </div>
+            <div class="howto-card">
+              <h3>Objectives</h3>
+              <p>Score points to advance through the deep-crust levels. Avoid rotating <strong>hazard shards</strong> that drain precious time from your vessel.</p>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button id="howto-back-btn" class="btn btn-primary" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="overlay-settings" class="overlay" role="dialog" aria-label="Settings">
+        <div class="panel">
+          <h2>Settings</h2>
+          <div class="settings-list">
+            <label class="setting-row" for="sfx-toggle">
+              <span>Sound Effects (SFX)</span>
+              <input id="sfx-toggle" type="checkbox" checked />
+            </label>
+            <label class="setting-row" for="volume-range">
+              <span>Master Volume</span>
+              <input id="volume-range" type="range" min="0" max="1" step="0.05" value="0.2" />
+            </label>
+          </div>
+          <div class="panel-actions">
+            <button id="settings-back-btn" class="btn btn-primary" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Screen -->
+      <div id="overlay-pause" class="overlay" role="dialog" aria-label="Paused">
+        <div class="panel">
+          <h2>Paused</h2>
+          <p class="panel-subtitle">Take a breath inside the shaft.</p>
+          <div class="menu-buttons">
+            <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
+            <button id="restart-btn" class="btn btn-secondary" type="button">Restart</button>
+            <button id="pause-menu-btn" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Screen -->
+      <div id="overlay-gameover" class="overlay" role="dialog" aria-label="Game Over">
         <div class="panel">
           <h2>Vessel Empty</h2>
           <p class="panel-subtitle">Final Score: <strong id="final-score">0</strong></p>
-          <button id="play-again-btn" class="btn btn-primary" type="button">Play Again</button>
+          <div class="menu-buttons">
+            <button id="play-again-btn" class="btn btn-primary" type="button">Play Again</button>
+            <button id="gameover-menu-btn" class="btn btn-secondary" type="button">Main Menu</button>
+          </div>
         </div>
       </div>
     </main>
@@ -70,4 +130,3 @@
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
-

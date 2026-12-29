@@ -6,7 +6,7 @@
   gap: 1rem;
   padding: 0.65rem 1rem;
   border-radius: 12px;
-  background: rgba(10, 20, 44, 0.78);
+  background: rgba(10, 20, 44, 0.82);
   border: 1px solid var(--border);
   backdrop-filter: blur(8px);
 }
@@ -57,44 +57,142 @@
 .overlay {
   position: absolute;
   inset: 0;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(4, 9, 20, 0.68);
+  background: rgba(4, 9, 20, 0.72);
   backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
 }
 
 .overlay.is-visible {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .panel {
   text-align: center;
-  padding: 2rem 2.25rem;
+  padding: 1.75rem 2.1rem;
   border-radius: 16px;
   background: var(--panel-bg);
   border: 1px solid var(--border);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
-  max-width: 420px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 28px var(--cobalt-glow);
+  max-width: 430px;
   width: 90%;
+  transform: translateY(10px) scale(0.98);
+  transition: transform 0.24s ease;
+}
+
+.overlay.is-visible .panel {
+  transform: translateY(0) scale(1);
+}
+
+.panel-wide {
+  max-width: 680px;
 }
 
 .panel-emblem {
   width: 64px;
   height: 64px;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
+  filter: drop-shadow(0 0 12px rgba(0, 212, 255, 0.45));
 }
 
 .panel h1,
 .panel h2 {
-  margin: 0.25rem 0 0.5rem;
-  letter-spacing: 0.03em;
+  margin: 0.2rem 0 0.5rem;
+  letter-spacing: 0.04em;
 }
 
 .panel-subtitle {
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.15rem;
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+}
+
+.meta-badges {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(0, 212, 255, 0.12);
+  border: 1px solid rgba(0, 212, 255, 0.35);
+  color: var(--text-main);
+  letter-spacing: 0.03em;
+}
+
+.badge strong {
+  color: var(--cobalt-bright);
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.howto-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+  text-align: left;
+}
+
+.howto-card {
+  padding: 0.9rem;
+  border-radius: 10px;
+  background: rgba(16, 30, 58, 0.72);
+  border: 1px solid rgba(0, 212, 255, 0.2);
+}
+
+.howto-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.88rem;
+  color: var(--cobalt-bright);
+  letter-spacing: 0.03em;
+}
+
+.howto-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 1rem 0 1.4rem;
+  text-align: left;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(16, 30, 58, 0.72);
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  font-size: 0.9rem;
+}
+
+.setting-row input[type="range"] {
+  accent-color: var(--cobalt-bright);
 }
 
 .panel-actions {
@@ -103,22 +201,16 @@
   gap: 0.75rem;
 }
 
-.controls-hint {
-  margin: 1rem 0 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
 .btn {
   appearance: none;
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 0.6rem 1.2rem;
+  padding: 0.62rem 1.2rem;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   color: var(--text-main);
-  background: rgba(20, 38, 78, 0.8);
+  background: rgba(20, 38, 78, 0.85);
   transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -128,12 +220,19 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--cobalt), #1a52c4);
-  border-color: rgba(140, 198, 255, 0.6);
+  background: linear-gradient(135deg, var(--cobalt), #1348b8);
+  border-color: rgba(140, 214, 255, 0.65);
 }
 
 .btn-secondary {
-  background: rgba(18, 32, 64, 0.9);
+  background: rgba(22, 38, 68, 0.92);
+  border-color: rgba(81, 101, 125, 0.75);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: rgba(143, 166, 199, 0.35);
+  color: var(--text-muted);
 }
 
 .btn-icon {
@@ -141,3 +240,8 @@
   font-size: 0.78rem;
 }
 
+@media (max-width: 640px) {
+  .howto-grid {
+    grid-template-columns: 1fr;
+  }
+}

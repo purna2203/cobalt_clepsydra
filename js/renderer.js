@@ -5,7 +5,38 @@ export class Renderer {
     this.logicalWidth = logicalSize.width;
     this.logicalHeight = logicalSize.height;
     this.dpr = 1;
+    this.time = 0;
+
+    // Pre-generate static rock strata points and ambient dust motes
+    this.leftWall = this.createWallProfile(0, 1);
+    this.rightWall = this.createWallProfile(this.logicalWidth, -1);
+    this.dust = Array.from({ length: 36 }, (_, i) => ({
+      x: (i * 97) % this.logicalWidth,
+      y: (i * 53) % this.logicalHeight,
+      r: 0.9 + (i % 3) * 0.65,
+      speed: 8 + (i % 5) * 4,
+      drift: 10 + (i % 4) * 5,
+      phase: i * 0.7,
+    }));
+    this.crystals = [
+      { x: 18, y: 150, h: 32, w: 10, angle: 0.45 },
+      { x: 30, y: 310, h: 42, w: 12, angle: 0.3 },
+      { x: 24, y: 440, h: 28, w: 9, angle: 0.55 },
+      { x: this.logicalWidth - 22, y: 185, h: 36, w: 11, angle: -0.4 },
+      { x: this.logicalWidth - 28, y: 360, h: 40, w: 12, angle: -0.35 },
+    ];
+
     this.resize();
+  }
+
+  createWallProfile(edgeX, dir) {
+    const pts = [];
+    const step = 45;
+    for (let y = 0; y <= this.logicalHeight + step; y += step) {
+      const jagged = 26 + ((y * 17) % 34);
+      pts.push({ x: edgeX + dir * jagged, y });
+    }
+    return pts;
   }
 
   resize() {
@@ -23,44 +54,184 @@ export class Renderer {
   }
 
   render(state) {
-    const width = this.logicalWidth;
-    const height = this.logicalHeight;
+    this.time = performance.now() * 0.001;
     const ctx = this.ctx;
+    const w = this.logicalWidth;
+    const h = this.logicalHeight;
 
-    // Background gradient
-    const bg = ctx.createLinearGradient(0, 0, 0, height);
-    bg.addColorStop(0, "#081229");
-    bg.addColorStop(1, "#040814");
+    // 1. Background Layer: Deep-crust cavern & arched mining tunnels
+    this.drawBackground(ctx, w, h);
+
+    // 2. Midground Layer: Industrial steel structures, lamps & rocky walls
+    this.drawIndustrialStructures(ctx, w, h);
+    this.drawRockyWalls(ctx, w, h);
+
+    // 3. Interactive Object Layer: Cobalt drops, hazards & player basin
+    this.drawInteractiveObjects(ctx, state);
+
+    // 4. Foreground & Atmospheric Layer: Floor grate, dust motes, mist & vignette
+    this.drawForeground(ctx, w, h);
+  }
+
+  drawBackground(ctx, w, h) {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#040a18");
+    bg.addColorStop(0.55, "#07142b");
+    bg.addColorStop(1, "#0a1d3a");
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(0, 0, w, h);
 
-    // Subtle coordinate grid
-    ctx.strokeStyle = "rgba(102, 178, 255, 0.06)";
-    ctx.lineWidth = 1;
-    for (let x = 0; x < width; x += 60) {
+    // Distant deep-crust tunnel arches
+    ctx.strokeStyle = "rgba(38, 84, 148, 0.22)";
+    ctx.lineWidth = 14;
+    for (let i = 0; i < 3; i++) {
+      const inset = 110 + i * 75;
+      const archY = 140 + i * 28;
       ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    for (let y = 0; y < height; y += 60) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
+      ctx.moveTo(inset, h);
+      ctx.lineTo(inset, archY);
+      ctx.arc(w / 2, archY, w / 2 - inset, Math.PI, 0, false);
+      ctx.lineTo(w - inset, h);
       ctx.stroke();
     }
 
-    // Falling drops & hazards
+    // Subtle deep cyan glow behind the central shaft
+    const shaftGlow = ctx.createRadialGradient(w / 2, h * 0.42, 40, w / 2, h * 0.42, 390);
+    shaftGlow.addColorStop(0, "rgba(0, 212, 255, 0.14)");
+    shaftGlow.addColorStop(0.5, "rgba(45, 125, 255, 0.08)");
+    shaftGlow.addColorStop(1, "rgba(4, 10, 24, 0)");
+    ctx.fillStyle = shaftGlow;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  drawIndustrialStructures(ctx, w, h) {
+    // Overhead steel conduit & mine beam
+    ctx.fillStyle = "#263242";
+    ctx.fillRect(0, 18, w, 14);
+    ctx.fillStyle = "#3f5066";
+    ctx.fillRect(0, 18, w, 3);
+    ctx.fillStyle = "#161f2b";
+    ctx.fillRect(0, 30, w, 3);
+
+    // Vertical metallic support pillars with cross-bracing
+    const pillarXs = [108, w - 126];
+    for (const px of pillarXs) {
+      ctx.fillStyle = "#222e3e";
+      ctx.fillRect(px, 28, 18, h - 28);
+      ctx.fillStyle = "#3c4d63";
+      ctx.fillRect(px + 2, 28, 4, h - 28);
+
+      // Diagonal truss lines
+      ctx.strokeStyle = "#324257";
+      ctx.lineWidth = 2;
+      for (let y = 40; y < h - 40; y += 56) {
+        ctx.beginPath();
+        ctx.moveTo(px + 2, y);
+        ctx.lineTo(px + 16, y + 40);
+        ctx.moveTo(px + 16, y);
+        ctx.lineTo(px + 2, y + 40);
+        ctx.stroke();
+      }
+    }
+
+    // Hanging cyan industrial work lamps with volumetric cones
+    const lampXs = [260, w / 2, w - 260];
+    for (let i = 0; i < lampXs.length; i++) {
+      const lx = lampXs[i];
+      const pulse = 0.88 + Math.sin(this.time * 2.2 + i * 1.4) * 0.12;
+
+      // Light cone
+      const cone = ctx.createLinearGradient(lx, 46, lx, 290);
+      cone.addColorStop(0, `rgba(0, 224, 255, ${0.14 * pulse})`);
+      cone.addColorStop(1, "rgba(0, 224, 255, 0)");
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(lx - 14, 46);
+      ctx.lineTo(lx + 14, 46);
+      ctx.lineTo(lx + 115, 290);
+      ctx.lineTo(lx - 115, 290);
+      ctx.closePath();
+      ctx.fill();
+
+      // Lamp cord & fixture
+      ctx.strokeStyle = "#52657d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lx, 32);
+      ctx.lineTo(lx, 44);
+      ctx.stroke();
+
+      ctx.fillStyle = "#37475a";
+      ctx.fillRect(lx - 16, 42, 32, 7);
+      ctx.fillStyle = "#7cf2ff";
+      ctx.fillRect(lx - 11, 48, 22, 3);
+    }
+  }
+
+  drawRockyWalls(ctx, w, h) {
+    // Left wall
+    ctx.fillStyle = "#0e192c";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (const pt of this.leftWall) ctx.lineTo(pt.x, pt.y);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#1f3a61";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Right wall
+    ctx.fillStyle = "#0e192c";
+    ctx.beginPath();
+    ctx.moveTo(w, 0);
+    for (const pt of this.rightWall) ctx.lineTo(pt.x, pt.y);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#1f3a61";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Glowing cobalt crystal clusters embedded in the rocky walls
+    for (const c of this.crystals) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.angle);
+      const grad = ctx.createLinearGradient(0, -c.h, 0, 0);
+      grad.addColorStop(0, "#7ceeff");
+      grad.addColorStop(0.5, "#2d7dff");
+      grad.addColorStop(1, "#10316e");
+      ctx.fillStyle = grad;
+      ctx.shadowColor = "rgba(0, 212, 255, 0.55)";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(0, -c.h);
+      ctx.lineTo(c.w / 2, -c.h * 0.35);
+      ctx.lineTo(c.w / 3, 0);
+      ctx.lineTo(-c.w / 3, 0);
+      ctx.lineTo(-c.w / 2, -c.h * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  drawInteractiveObjects(ctx, state) {
+    // Falling cobalt drops & hazards
     for (const item of state.obstacles) {
       if (item.type === "hazard") {
         ctx.save();
         ctx.translate(item.x, item.y);
-        ctx.rotate(Math.PI / 4);
+        ctx.rotate(Math.PI / 4 + this.time * 1.4);
         ctx.fillStyle = "#ff5c7c";
-        ctx.shadowColor = "rgba(255, 92, 124, 0.5)";
-        ctx.shadowBlur = 12;
+        ctx.shadowColor = "rgba(255, 92, 124, 0.55)";
+        ctx.shadowBlur = 14;
         const size = item.radius * 1.35;
         ctx.fillRect(-size / 2, -size / 2, size, size);
+        ctx.strokeStyle = "#ffd1dc";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-size / 2, -size / 2, size, size);
         ctx.restore();
         continue;
       }
@@ -73,30 +244,87 @@ export class Renderer {
         item.y,
         item.radius
       );
-      grad.addColorStop(0, "#bfe0ff");
-      grad.addColorStop(0.5, "#3b8cff");
-      grad.addColorStop(1, "#1342b8");
+      grad.addColorStop(0, "#d6fbff");
+      grad.addColorStop(0.45, "#00d4ff");
+      grad.addColorStop(1, "#184ec9");
+      ctx.save();
       ctx.fillStyle = grad;
+      ctx.shadowColor = "rgba(0, 212, 255, 0.5)";
+      ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.arc(item.x, item.y, item.radius, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
 
-    // Player clepsydra basin
+    // Player industrial clepsydra basin
     const p = state.player;
     ctx.save();
-    ctx.shadowColor = "rgba(45, 125, 255, 0.65)";
+    ctx.shadowColor = "rgba(0, 212, 255, 0.55)";
     ctx.shadowBlur = 18;
-    ctx.fillStyle = "#2d7dff";
+
+    // Metallic hull
+    const hull = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.height);
+    hull.addColorStop(0, "#51657d");
+    hull.addColorStop(0.5, "#26364a");
+    hull.addColorStop(1, "#16202e");
+    ctx.fillStyle = hull;
     ctx.beginPath();
     ctx.roundRect(p.x, p.y, p.width, p.height, 8);
     ctx.fill();
     ctx.restore();
 
-    ctx.strokeStyle = "#9fd0ff";
+    // Glowing cobalt fluid core inside the basin
+    ctx.fillStyle = "#00d4ff";
+    ctx.beginPath();
+    ctx.roundRect(p.x + 8, p.y + 5, p.width - 16, p.height - 10, 4);
+    ctx.fill();
+
+    // Rim highlight
+    ctx.strokeStyle = "#8ceeff";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(p.x, p.y, p.width, p.height, 8);
     ctx.stroke();
+  }
+
+  drawForeground(ctx, w, h) {
+    // Bottom industrial grating / ledge
+    ctx.fillStyle = "#182334";
+    ctx.fillRect(0, h - 18, w, 18);
+    ctx.fillStyle = "#32465e";
+    ctx.fillRect(0, h - 18, w, 3);
+    ctx.strokeStyle = "#26364a";
+    ctx.lineWidth = 2;
+    for (let x = 0; x < w; x += 28) {
+      ctx.beginPath();
+      ctx.moveTo(x, h - 15);
+      ctx.lineTo(x + 12, h);
+      ctx.stroke();
+    }
+
+    // Drifting ambient cyan/cobalt dust motes
+    for (const d of this.dust) {
+      const y = (d.y + this.time * d.speed) % h;
+      const x = (d.x + Math.sin(this.time * 0.8 + d.phase) * d.drift + w) % w;
+      ctx.fillStyle = "rgba(124, 242, 255, 0.28)";
+      ctx.beginPath();
+      ctx.arc(x, y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bottom atmospheric mist
+    const mist = ctx.createLinearGradient(0, h - 90, 0, h);
+    mist.addColorStop(0, "rgba(0, 180, 255, 0)");
+    mist.addColorStop(1, "rgba(0, 180, 255, 0.14)");
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, h - 90, w, 90);
+
+    // Subtle cavern vignette
+    const vignette = ctx.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, w * 0.68);
+    vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vignette.addColorStop(1, "rgba(2, 6, 14, 0.55)");
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, w, h);
   }
 }
