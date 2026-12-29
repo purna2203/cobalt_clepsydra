@@ -275,24 +275,56 @@ export class Renderer {
     }
     ctx.restore();
 
-    // Flow rate badge on the center of the pipe
+    // Flow rate meter gauge on the center of the pipe
+    const gaugeW = 132;
+    const gaugeH = 38;
+    const gaugeX = w / 2 - gaugeW / 2;
+    const gaugeY = topY - 19;
+    const flowPct = Math.max(0, Math.min(100, siphon.flowRate));
+
     ctx.save();
-    ctx.fillStyle = "rgba(8, 18, 36, 0.88)";
-    ctx.strokeStyle = "rgba(0, 212, 255, 0.45)";
+    ctx.fillStyle = "rgba(8, 18, 36, 0.92)";
+    ctx.strokeStyle = "rgba(0, 212, 255, 0.5)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(w / 2 - 48, topY - 12, 96, 24, 12);
+    ctx.roundRect(gaugeX, gaugeY, gaugeW, gaugeH, 10);
     ctx.fill();
     ctx.stroke();
 
+    // Meter track
+    const barX = gaugeX + 10;
+    const barY = gaugeY + 23;
+    const barW = gaugeW - 20;
+    const barH = 7;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+    ctx.beginPath();
+    ctx.roundRect(barX, barY, barW, barH, 4);
+    ctx.fill();
+
+    // Meter active fill
+    const fillW = (barW * flowPct) / 100;
+    if (fillW > 0) {
+      const mGrad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+      mGrad.addColorStop(0, "#2d7dff");
+      mGrad.addColorStop(1, "#66f0ff");
+      ctx.fillStyle = mGrad;
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, fillW, barH, 4);
+      ctx.fill();
+    }
+
+    // Meter labels
     ctx.fillStyle = "#8ceeff";
-    ctx.font = "bold 11px Segoe UI, sans-serif";
-    ctx.textAlign = "center";
+    ctx.font = "bold 10px Segoe UI, sans-serif";
+    ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(`FLOW ${Math.round(siphon.flowRate)}%`, w / 2, topY);
+    ctx.fillText(`FLOW ${Math.round(flowPct)}%`, barX, gaugeY + 12);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#b8d4f2";
+    ctx.fillText(`${(siphon.currentRate ?? 0).toFixed(1)} L/s`, barX + barW, gaugeY + 12);
     ctx.restore();
 
-    // Helper to draw each glass/metallic vessel
+    // Helper to draw each glass/metallic vessel with graduated measurement ticks
     const drawVessel = (x, y, levelPct, label) => {
       const clamped = Math.max(0, Math.min(100, levelPct));
       const fillH = ((vesselH - 12) * clamped) / 100;
@@ -323,6 +355,17 @@ export class Renderer {
         ctx.fill();
       }
       ctx.restore();
+
+      // Graduated measurement ticks (25%, 50%, 75%)
+      ctx.strokeStyle = "rgba(214, 251, 255, 0.45)";
+      ctx.lineWidth = 1;
+      for (const mark of [25, 50, 75]) {
+        const my = y + vesselH - 6 - ((vesselH - 12) * mark) / 100;
+        ctx.beginPath();
+        ctx.moveTo(x + 4, my);
+        ctx.lineTo(x + (mark === 50 ? 15 : 10), my);
+        ctx.stroke();
+      }
 
       // Metallic rim & caps
       ctx.strokeStyle = "#5c7596";
