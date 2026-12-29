@@ -71,6 +71,11 @@ export class Renderer {
       this.drawSiphonVessels(ctx, state.siphon, w);
     }
 
+    // 2.75 Angled Bumper Walls for indirect water droplet rebounds
+    if (Array.isArray(state.bumpers)) {
+      this.drawBumpers(ctx, state.bumpers);
+    }
+
     // 3. Interactive Object Layer: Cobalt drops, hazards & player basin
     this.drawInteractiveObjects(ctx, state);
 
@@ -384,6 +389,42 @@ export class Renderer {
 
     drawVessel(leftX, topY, siphon.vesselA, "VESSEL A");
     drawVessel(rightX, topY, siphon.vesselB, "VESSEL B");
+  }
+
+  drawBumpers(ctx, bumpers) {
+    for (const b of bumpers) {
+      const glow = b.hitGlow ?? 0;
+      ctx.save();
+      ctx.lineCap = "round";
+
+      // Metallic bumper base
+      ctx.strokeStyle = "#3c4d63";
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+
+      // Cyan rebound strip (brightens when a droplet bounces)
+      ctx.strokeStyle = glow > 0 ? "#b8faff" : "#00d4ff";
+      ctx.lineWidth = 4 + glow * 2;
+      ctx.shadowColor = "rgba(0, 212, 255, 0.85)";
+      ctx.shadowBlur = 8 + glow * 16;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+
+      // End rivets
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#8ceeff";
+      ctx.beginPath();
+      ctx.arc(b.x1, b.y1, 3, 0, Math.PI * 2);
+      ctx.arc(b.x2, b.y2, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
   }
 
   drawInteractiveObjects(ctx, state) {

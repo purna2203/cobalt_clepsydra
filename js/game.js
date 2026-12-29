@@ -13,6 +13,7 @@ export class Game {
 
     this.player = new Player(config.gameplay, this.bounds);
     this.obstacles = new ObstacleManager(config.gameplay, this.bounds);
+    this.bumpers = new BumperManager();
     this.levels = new LevelManager(levels, config.gameplay.spawnInterval);
     this.siphon = new SiphonSystem();
     this.states = new GameStateManager(GAME_STATES.MENU);
@@ -47,6 +48,7 @@ export class Game {
       level: this.levels.current.level,
       player: this.player.getRect(),
       obstacles: this.obstacles.items,
+      bumpers: this.bumpers.bumpers,
       siphon: this.siphon.getState(),
     };
   }
@@ -60,6 +62,7 @@ export class Game {
     this.timeLeft = this.config.gameplay.initialTime;
     this.player.reset();
     this.obstacles.reset();
+    this.bumpers.reset();
     this.levels.reset();
     this.siphon.reset();
 
@@ -123,10 +126,20 @@ export class Game {
 
     this.siphon.update(dt);
 
+    // Check droplet rebounds against angled bumper walls
+    this.bumpers.update(dt, this.obstacles.items, () => {
+      this.audio.playTone(480, 0.05, "sine");
+    });
+
     this.obstacles.update(dt, levelDef, this.player.getRect(), {
-      onDropCatch: () => {
-        this.score += g.pointsPerDrop;
-        this.timeLeft = Math.min(g.initialTime, this.timeLeft + g.bonusTimePerCatch);
+      onDropCatch: (drop) => {
+        // Rebound requirement: only rebounded drops grant full points
+        const rebounded = (drop.bounces ?? 0) >= 1;
+        this.score += rebounded ? g.pointsPerDrop : Math.floor(g.pointsPerDrop * 0.2);
+        this.timeLeft = Math.min(
+          g.initialTime,
+          this.timeLeft + (rebounded ? g.bonusTimePerCatch : 0.15)
+        );
         this.audio.playCatch();
       },
       onHazardHit: () => {
@@ -139,6 +152,7 @@ export class Game {
 
 import { Player } from "./player.js";
 import { ObstacleManager } from "./obstacles.js";
+import { BumperManager } from "./bumpers.js";
 import { LevelManager } from "./levels.js";
 import { SiphonSystem } from "./siphon.js";
 import { GameStateManager, GAME_STATES } from "./states.js";
