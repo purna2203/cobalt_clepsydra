@@ -2,32 +2,23 @@
   "levels": [
     {
       "level": 1,
-      "name": "Shallow Basin",
+      "name": "Two-Node Clepsydra",
+      "description": "Single-screen introduction: balance Vessel A and Vessel B using Q/E flow controls, then press G to open the gates.",
       "scoreThreshold": 0,
-      "speedMultiplier": 1.0,
-      "spawnInterval": 0.75
+      "speedMultiplier": 0.85,
+      "spawnInterval": 0.9,
+      "hazardChance": 0.12,
+      "enableTremors": false
     },
     {
       "level": 2,
-      "name": "Tidal Lock",
-      "scoreThreshold": 100,
+      "name": "Magnetic Shaft",
+      "description": "Deep-crust chamber with active magnetic ore tremors and faster cobalt drips.",
+      "scoreThreshold": 120,
       "speedMultiplier": 1.25,
-      "spawnInterval": 0.6
-    },
-    {
-      "level": 3,
-      "name": "Abyssal Flow",
-      "scoreThreshold": 250,
-      "speedMultiplier": 1.55,
-      "spawnInterval": 0.45
-    },
-    {
-      "level": 4,
-      "name": "Cobalt Cascade",
-      "scoreThreshold": 450,
-      "speedMultiplier": 1.85,
-      "spawnInterval": 0.35
+      "spawnInterval": 0.62,
+      "hazardChance": 0.24,
+      "enableTremors": true
     }
   ]
 }
-

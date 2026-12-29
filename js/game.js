@@ -143,22 +143,26 @@ export class Game {
       this.audio.playTone(340, 0.09, "triangle");
     }
 
-    // Update magnetic ore obstacles & periodic tremors
-    this.magneticOres.update(dt, this.obstacles.items, this.player.getRect(), {
-      onTremorStart: () => {
-        this.audio.playTone(95, 0.25, "sawtooth");
-      },
-      onDropletDeflect: () => {
-        this.audio.playTone(540, 0.04, "sine");
-      },
-      onPlayerHit: () => {
-        this.timeLeft = Math.max(0, this.timeLeft - 3);
-        this.audio.playTone(140, 0.14, "square");
-      },
-    });
+    // Level 1 is a calm single-screen intro; magnetic tremors activate from Level 2+
+    if (levelDef.enableTremors) {
+      this.magneticOres.update(dt, this.obstacles.items, this.player.getRect(), {
+        onTremorStart: () => {
+          this.audio.playTone(95, 0.25, "sawtooth");
+        },
+        onDropletDeflect: () => {
+          this.audio.playTone(540, 0.04, "sine");
+        },
+        onPlayerHit: () => {
+          this.timeLeft = Math.max(0, this.timeLeft - 3);
+          this.audio.playTone(140, 0.14, "square");
+        },
+      });
+    } else {
+      this.magneticOres.tremorIntensity = 0;
+    }
 
     // Tremors disturb siphon timing briefly
-    const tremor = this.magneticOres.tremorIntensity;
+    const tremor = levelDef.enableTremors ? this.magneticOres.tremorIntensity : 0;
     const siphonDt = tremor > 0.1 ? dt * (1 + Math.sin(performance.now() * 0.03) * 0.45 * tremor) : dt;
     this.siphon.update(siphonDt);
 
