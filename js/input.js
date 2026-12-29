@@ -4,10 +4,11 @@ export class InputManager {
     this.jumpQueued = false;
     this.onPauseToggle = null;
     this.onFlowAdjust = null;
+    this.onGateTrigger = null;
 
     this.handleKeyDown = (event) => {
       const key = event.key.toLowerCase();
-      if (["arrowleft", "arrowright", "arrowup", " ", "a", "d", "w", "p", "q", "e"].includes(key)) {
+      if (["arrowleft", "arrowright", "arrowup", " ", "a", "d", "w", "p", "q", "e", "g"].includes(key)) {
         event.preventDefault();
       }
       if (key === "p" && !this.keys.has(key) && this.onPauseToggle) {
@@ -18,6 +19,9 @@ export class InputManager {
       }
       if ((key === "e" || key === "=" || key === "]") && this.onFlowAdjust) {
         this.onFlowAdjust(10);
+      }
+      if (key === "g" && !this.keys.has(key) && this.onGateTrigger) {
+        this.onGateTrigger();
       }
       if (
         (key === "arrowup" || key === "w" || key === " ") &&

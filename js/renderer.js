@@ -71,6 +71,11 @@ export class Renderer {
       this.drawSiphonVessels(ctx, state.siphon, w);
     }
 
+    // 2.6 Interactive Vessel Gates
+    if (Array.isArray(state.gates)) {
+      this.drawGates(ctx, state.gates);
+    }
+
     // 2.75 Angled Bumper Walls for indirect water droplet rebounds
     if (Array.isArray(state.bumpers)) {
       this.drawBumpers(ctx, state.bumpers);
@@ -389,6 +394,55 @@ export class Renderer {
 
     drawVessel(leftX, topY, siphon.vesselA, "VESSEL A");
     drawVessel(rightX, topY, siphon.vesselB, "VESSEL B");
+  }
+
+  drawGates(ctx, gates) {
+    for (const g of gates) {
+      const half = g.width / 2;
+      const slide = g.openProgress * (half - 4);
+      const shake = g.status === "error" ? Math.sin(this.time * 48) * 3 : 0;
+
+      let stroke = "#5c7596";
+      let glowColor = "rgba(92, 117, 150, 0.2)";
+      let tag = `${g.minTarget}-${g.maxTarget}%`;
+
+      if (g.status === "open") {
+        stroke = "#3dffb0";
+        glowColor = "rgba(61, 255, 176, 0.6)";
+        tag = "OPEN";
+      } else if (g.status === "ready") {
+        stroke = "#00d4ff";
+        glowColor = "rgba(0, 212, 255, 0.65)";
+        tag = "PRESS G";
+      } else if (g.status === "error") {
+        stroke = "#ff5c7c";
+        glowColor = "rgba(255, 92, 124, 0.7)";
+        tag = "LOCKED";
+      }
+
+      ctx.save();
+      ctx.translate(shake, 0);
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = g.status === "locked" ? 0 : 12;
+
+      // Left sliding door leaf
+      ctx.fillStyle = "#26364a";
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.fillRect(g.x - slide, g.y, half - 1, g.height);
+      ctx.strokeRect(g.x - slide, g.y, half - 1, g.height);
+
+      // Right sliding door leaf
+      ctx.fillRect(g.x + half + 1 + slide, g.y, half - 1, g.height);
+      ctx.strokeRect(g.x + half + 1 + slide, g.y, half - 1, g.height);
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = stroke;
+      ctx.font = "bold 9px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(tag, g.x + half, g.y + g.height + 12);
+      ctx.restore();
+    }
   }
 
   drawBumpers(ctx, bumpers) {

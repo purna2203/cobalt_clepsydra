@@ -14,6 +14,7 @@ export class Game {
     this.player = new Player(config.gameplay, this.bounds);
     this.obstacles = new ObstacleManager(config.gameplay, this.bounds);
     this.bumpers = new BumperManager();
+    this.gates = new GateManager();
     this.levels = new LevelManager(levels, config.gameplay.spawnInterval);
     this.siphon = new SiphonSystem();
     this.states = new GameStateManager(GAME_STATES.MENU);
@@ -39,6 +40,19 @@ export class Game {
       this.siphon.adjustFlow(delta);
       this.ui.updateHud(this.getRenderState());
     };
+
+    this.input.onGateTrigger = () => {
+      if (!this.states.is(GAME_STATES.PLAYING)) return;
+      this.gates.tryToggleGates(this.siphon.getState(), {
+        onOpen: () => {
+          this.score += 25;
+          this.audio.playLevelUp();
+        },
+        onFail: () => {
+          this.audio.playTone(170, 0.16, "sawtooth");
+        },
+      });
+    };
   }
 
   getRenderState() {
@@ -49,6 +63,7 @@ export class Game {
       player: this.player.getRect(),
       obstacles: this.obstacles.items,
       bumpers: this.bumpers.bumpers,
+      gates: this.gates.gates,
       siphon: this.siphon.getState(),
     };
   }
@@ -63,6 +78,7 @@ export class Game {
     this.player.reset();
     this.obstacles.reset();
     this.bumpers.reset();
+    this.gates.reset();
     this.levels.reset();
     this.siphon.reset();
 
@@ -126,6 +142,13 @@ export class Game {
 
     this.siphon.update(dt);
 
+    // Update interactive vessel gates & auto-close when target window passes
+    this.gates.update(dt, this.siphon.getState(), {
+      onAutoClose: () => {
+        this.audio.playTone(260, 0.1, "square");
+      },
+    });
+
     // Check droplet rebounds against angled bumper walls
     this.bumpers.update(dt, this.obstacles.items, () => {
       this.audio.playTone(480, 0.05, "sine");
@@ -153,6 +176,7 @@ export class Game {
 import { Player } from "./player.js";
 import { ObstacleManager } from "./obstacles.js";
 import { BumperManager } from "./bumpers.js";
+import { GateManager } from "./gates.js";
 import { LevelManager } from "./levels.js";
 import { SiphonSystem } from "./siphon.js";
 import { GameStateManager, GAME_STATES } from "./states.js";
