@@ -7,6 +7,10 @@ export class InputManager {
     this.onGateTrigger = null;
 
     this.handleKeyDown = (event) => {
+      const target = event.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+        return;
+      }
       const key = event.key.toLowerCase();
       if (["arrowleft", "arrowright", "arrowup", " ", "a", "d", "w", "p", "q", "e", "g"].includes(key)) {
         event.preventDefault();
