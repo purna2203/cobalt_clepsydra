@@ -1,0 +1,143 @@
+.hud {
+  width: min(960px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  background: rgba(10, 20, 44, 0.78);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hud-emblem {
+  width: 28px;
+  height: 28px;
+}
+
+.hud-title {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 1rem;
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cobalt-bright);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 9, 20, 0.68);
+  backdrop-filter: blur(6px);
+}
+
+.overlay.is-visible {
+  display: flex;
+}
+
+.panel {
+  text-align: center;
+  padding: 2rem 2.25rem;
+  border-radius: 16px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  max-width: 420px;
+  width: 90%;
+}
+
+.panel-emblem {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.5rem;
+}
+
+.panel h1,
+.panel h2 {
+  margin: 0.25rem 0 0.5rem;
+  letter-spacing: 0.03em;
+}
+
+.panel-subtitle {
+  margin: 0 0 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.panel-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.controls-hint {
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-main);
+  background: rgba(20, 38, 78, 0.8);
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--cobalt-bright);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--cobalt), #1a52c4);
+  border-color: rgba(140, 198, 255, 0.6);
+}
+
+.btn-secondary {
+  background: rgba(18, 32, 64, 0.9);
+}
+
+.btn-icon {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.78rem;
+}
+

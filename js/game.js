@@ -1,0 +1,129 @@
+import { Player } from "./player.js";
+import { ObstacleManager } from "./obstacles.js";
+import { LevelManager } from "./levels.js";
+import { GameStateManager, GAME_STATES } from "./states.js";
+
+export class Game {
+  constructor({ config, levels, renderer, input, audio, ui }) {
+    this.config = config;
+    this.renderer = renderer;
+    this.input = input;
+    this.audio = audio;
+    this.ui = ui;
+
+    this.bounds = {
+      width: config.canvas.width,
+      height: config.canvas.height,
+    };
+
+    this.player = new Player(config.gameplay, this.bounds);
+    this.obstacles = new ObstacleManager(config.gameplay, this.bounds);
+    this.levels = new LevelManager(levels, config.gameplay.spawnInterval);
+    this.states = new GameStateManager(GAME_STATES.MENU);
+
+    this.score = 0;
+    this.timeLeft = config.gameplay.initialTime;
+    this.rafId = null;
+    this.lastTime = 0;
+
+    this.states.subscribe((nextState, _prevState, payload) => {
+      this.ui.setMode(nextState, payload?.finalScore ?? this.score);
+    });
+
+    this.input.onPauseToggle = () => {
+      if (this.states.is(GAME_STATES.PLAYING)) {
+        this.pause();
+      } else if (this.states.is(GAME_STATES.PAUSED)) {
+        this.resume();
+      }
+    };
+  }
+
+  getRenderState() {
+    return {
+      score: this.score,
+      timeLeft: this.timeLeft,
+      level: this.levels.current.level,
+      player: this.player.getRect(),
+      obstacles: this.obstacles.items,
+    };
+  }
+
+  start() {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.score = 0;
+    this.timeLeft = this.config.gameplay.initialTime;
+    this.player.reset();
+    this.obstacles.reset();
+    this.levels.reset();
+
+    this.states.set(GAME_STATES.PLAYING);
+    this.ui.updateHud(this.getRenderState());
+    this.lastTime = performance.now();
+    this.loop(this.lastTime);
+  }
+
+  pause() {
+    if (!this.states.is(GAME_STATES.PLAYING)) return;
+    this.states.set(GAME_STATES.PAUSED);
+  }
+
+  resume() {
+    if (!this.states.is(GAME_STATES.PAUSED)) return;
+    this.states.set(GAME_STATES.PLAYING);
+    this.lastTime = performance.now();
+    this.loop(this.lastTime);
+  }
+
+  gameOver() {
+    this.audio.playGameOver();
+    this.states.set(GAME_STATES.GAMEOVER, { finalScore: this.score });
+  }
+
+  loop(now) {
+    if (!this.states.is(GAME_STATES.PLAYING)) return;
+    const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+    this.lastTime = now;
+
+    this.update(dt);
+    const renderState = this.getRenderState();
+    this.renderer.render(renderState);
+    this.ui.updateHud(renderState);
+
+    if (this.states.is(GAME_STATES.PLAYING)) {
+      this.rafId = requestAnimationFrame((t) => this.loop(t));
+    }
+  }
+
+  update(dt) {
+    const g = this.config.gameplay;
+    const { levelDef, leveledUp } = this.levels.getLevelForScore(this.score);
+    if (leveledUp) {
+      this.audio.playLevelUp();
+    }
+
+    this.timeLeft = Math.max(0, this.timeLeft - dt);
+    if (this.timeLeft <= 0) {
+      this.gameOver();
+      return;
+    }
+
+    const axis = this.input.getHorizontalAxis();
+    this.player.update(dt, axis);
+
+    this.obstacles.update(dt, levelDef, this.player.getRect(), {
+      onDropCatch: () => {
+        this.score += g.pointsPerDrop;
+        this.timeLeft = Math.min(g.initialTime, this.timeLeft + g.bonusTimePerCatch);
+        this.audio.playCatch();
+      },
+      onHazardHit: () => {
+        this.timeLeft = Math.max(0, this.timeLeft - 4);
+        this.audio.playGameOver();
+      },
+    });
+  }
+}

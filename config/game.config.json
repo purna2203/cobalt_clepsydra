@@ -1,0 +1,24 @@
+{
+  "title": "Cobalt Clepsydra",
+  "version": "1.0.0",
+  "canvas": {
+    "width": 960,
+    "height": 540
+  },
+  "gameplay": {
+    "initialTime": 60,
+    "playerSpeed": 460,
+    "playerWidth": 110,
+    "playerHeight": 20,
+    "spawnInterval": 0.75,
+    "baseDropSpeed": 190,
+    "dropRadius": 11,
+    "pointsPerDrop": 10,
+    "bonusTimePerCatch": 0.6
+  },
+  "audio": {
+    "enabled": true,
+    "masterVolume": 0.2
+  }
+}
+
