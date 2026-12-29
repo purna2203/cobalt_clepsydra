@@ -12,6 +12,14 @@ function createUI() {
   const flowEl = document.getElementById("flow-value");
   const finalScoreEl = document.getElementById("final-score");
 
+  const teleVesselA = document.getElementById("tele-vessel-a");
+  const teleVesselB = document.getElementById("tele-vessel-b");
+  const teleTarget = document.getElementById("tele-target-range");
+  const teleFlowRate = document.getElementById("tele-flow-rate");
+  const teleFlowFill = document.getElementById("tele-flow-fill");
+  const teleGate = document.getElementById("tele-gate-status");
+  const teleObj = document.getElementById("tele-objective-text");
+
   const overlays = {
     [GAME_STATES.MENU]: document.getElementById("overlay-menu"),
     [GAME_STATES.HOWTO]: document.getElementById("overlay-howto"),
@@ -25,8 +33,40 @@ function createUI() {
       scoreEl.textContent = String(state.score);
       timeEl.textContent = String(Math.ceil(state.timeLeft));
       levelEl.textContent = String(state.level);
-      if (flowEl && state.siphon) {
-        flowEl.textContent = `${Math.round(state.siphon.flowRate)}%`;
+
+      if (state.siphon) {
+        const flowPct = Math.round(state.siphon.flowRate);
+        if (flowEl) flowEl.textContent = `${flowPct}%`;
+        if (teleVesselA) teleVesselA.textContent = `${Math.round(state.siphon.vesselA)}%`;
+        if (teleVesselB) teleVesselB.textContent = `${Math.round(state.siphon.vesselB)}%`;
+        if (teleFlowRate) teleFlowRate.textContent = `${(state.siphon.currentRate ?? 0).toFixed(1)} L/s`;
+        if (teleFlowFill) teleFlowFill.style.width = `${flowPct}%`;
+      }
+
+      if (Array.isArray(state.gates) && state.gates.length > 0) {
+        const g0 = state.gates[0];
+        if (teleTarget) teleTarget.textContent = `Target: ${g0.minTarget}–${g0.maxTarget}%`;
+        if (teleGate) {
+          const anyOpen = state.gates.some((g) => g.status === "open");
+          const anyReady = state.gates.some((g) => g.status === "ready");
+          teleGate.classList.remove("is-locked", "is-ready", "is-open");
+          if (anyOpen) {
+            teleGate.classList.add("is-open");
+            teleGate.textContent = "OPEN";
+          } else if (anyReady) {
+            teleGate.classList.add("is-ready");
+            teleGate.textContent = "READY [G]";
+          } else {
+            teleGate.classList.add("is-locked");
+            teleGate.textContent = "LOCKED";
+          }
+        }
+      }
+
+      if (teleObj) {
+        const catches = state.reboundCatches ?? 0;
+        const goal = state.reboundGoal ?? 3;
+        teleObj.textContent = `Rebounds: ${catches}/${goal} • Match target & press [G]`;
       }
     },
     setMode(mode, finalScore = 0) {

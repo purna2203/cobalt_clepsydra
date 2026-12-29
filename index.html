@@ -133,6 +133,37 @@
         </div>
       </div>
     </main>
+
+    <!-- Bottom Telemetry & Objective HUD -->
+    <footer class="hud-telemetry" aria-label="Siphon and objective telemetry">
+      <div class="tele-group">
+        <span class="tele-label">Vessel A</span>
+        <span id="tele-vessel-a" class="tele-value">100%</span>
+        <span id="tele-target-range" class="tele-sub">Target: 45–75%</span>
+      </div>
+      <div class="tele-group">
+        <span class="tele-label">Vessel B</span>
+        <span id="tele-vessel-b" class="tele-value">20%</span>
+        <span class="tele-sub">Balanced flow</span>
+      </div>
+      <div class="tele-group tele-meter">
+        <div class="tele-meter-head">
+          <span class="tele-label">Water Flow</span>
+          <span id="tele-flow-rate" class="tele-sub">0.0 L/s</span>
+        </div>
+        <div class="meter-track">
+          <div id="tele-flow-fill" class="meter-fill" style="width: 30%;"></div>
+        </div>
+      </div>
+      <div class="tele-group">
+        <span class="tele-label">Gate Status</span>
+        <span id="tele-gate-status" class="gate-pill is-locked">LOCKED</span>
+      </div>
+      <div class="tele-group tele-objective">
+        <span class="tele-label">Objective</span>
+        <span id="tele-objective-text" class="tele-sub">Rebounds: 0/3 • Match target &amp; press [G]</span>
+      </div>
+    </footer>
   </div>
 
   <script type="module" src="js/main.js"></script>
