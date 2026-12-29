@@ -59,6 +59,15 @@ export class Renderer {
     const w = this.logicalWidth;
     const h = this.logicalHeight;
 
+    // Apply subtle seismic tremor camera shake
+    const tremor = state.magnetic?.tremorIntensity ?? 0;
+    ctx.save();
+    if (tremor > 0.02) {
+      const sx = (Math.random() - 0.5) * 8 * tremor;
+      const sy = (Math.random() - 0.5) * 6 * tremor;
+      ctx.translate(sx, sy);
+    }
+
     // 1. Background Layer: Deep-crust cavern & arched mining tunnels
     this.drawBackground(ctx, w, h);
 
@@ -76,6 +85,11 @@ export class Renderer {
       this.drawGates(ctx, state.gates);
     }
 
+    // 2.7 Moving Magnetic Ore Obstacles & Field Rings
+    if (state.magnetic?.ores) {
+      this.drawMagneticOres(ctx, state.magnetic);
+    }
+
     // 2.75 Angled Bumper Walls for indirect water droplet rebounds
     if (Array.isArray(state.bumpers)) {
       this.drawBumpers(ctx, state.bumpers);
@@ -86,6 +100,8 @@ export class Renderer {
 
     // 4. Foreground & Atmospheric Layer: Floor grate, dust motes, mist & vignette
     this.drawForeground(ctx, w, h);
+
+    ctx.restore();
   }
 
   drawBackground(ctx, w, h) {
@@ -441,6 +457,81 @@ export class Renderer {
       ctx.font = "bold 9px Segoe UI, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(tag, g.x + half, g.y + g.height + 12);
+      ctx.restore();
+    }
+  }
+
+  drawMagneticOres(ctx, magnetic) {
+    const tremor = magnetic.tremorIntensity ?? 0;
+
+    for (const ore of magnetic.ores) {
+      const pulse = 0.75 + Math.sin(this.time * 4.5 + ore.phase) * 0.25;
+      const glow = ore.hitGlow ?? 0;
+
+      ctx.save();
+      // Concentric magnetic field aura
+      const aura = ctx.createRadialGradient(
+        ore.x,
+        ore.y,
+        ore.radius * 0.5,
+        ore.x,
+        ore.y,
+        ore.fieldRadius
+      );
+      aura.addColorStop(0, `rgba(120, 190, 255, ${0.22 + glow * 0.25})`);
+      aura.addColorStop(1, "rgba(0, 212, 255, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(ore.x, ore.y, ore.fieldRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dashed field ring
+      ctx.strokeStyle = glow > 0
+        ? "#b8faff"
+        : `rgba(110, 210, 255, ${0.32 * pulse + tremor * 0.3})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(ore.x, ore.y, ore.fieldRadius * (0.9 + pulse * 0.1), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rotating metallic-cobalt ore core
+      ctx.translate(ore.x, ore.y);
+      ctx.rotate(this.time * 0.8 + ore.phase);
+      ctx.fillStyle = "#2b3b52";
+      ctx.strokeStyle = glow > 0 ? "#ffffff" : "#66e8ff";
+      ctx.lineWidth = 2;
+      ctx.shadowColor = "rgba(0, 212, 255, 0.75)";
+      ctx.shadowBlur = 10 + glow * 14;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i;
+        const r = i % 2 === 0 ? ore.radius : ore.radius * 0.76;
+        const px = Math.cos(angle) * r;
+        const py = Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner glowing crystal core
+      ctx.fillStyle = "#7cf2ff";
+      ctx.beginPath();
+      ctx.arc(0, 0, ore.radius * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Subtle tremor warning banner when active
+    if (tremor > 0.15) {
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 92, 124, ${0.8 * tremor})`;
+      ctx.font = "bold 12px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("TREMOR DETECTED — FLOW DISTURBED", this.logicalWidth / 2, 54);
       ctx.restore();
     }
   }
