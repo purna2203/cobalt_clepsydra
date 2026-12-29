@@ -4,6 +4,7 @@ export const GAME_STATES = Object.freeze({
   SETTINGS: "settings",
   PLAYING: "playing",
   PAUSED: "paused",
+  LEVEL_COMPLETE: "level_complete",
   GAMEOVER: "gameover",
 });
 

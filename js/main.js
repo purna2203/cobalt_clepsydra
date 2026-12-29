@@ -11,6 +11,7 @@ function createUI() {
   const levelEl = document.getElementById("level-value");
   const flowEl = document.getElementById("flow-value");
   const finalScoreEl = document.getElementById("final-score");
+  const lcScoreEl = document.getElementById("level-complete-score");
 
   const teleVesselA = document.getElementById("tele-vessel-a");
   const teleVesselB = document.getElementById("tele-vessel-b");
@@ -25,6 +26,7 @@ function createUI() {
     [GAME_STATES.HOWTO]: document.getElementById("overlay-howto"),
     [GAME_STATES.SETTINGS]: document.getElementById("overlay-settings"),
     [GAME_STATES.PAUSED]: document.getElementById("overlay-pause"),
+    [GAME_STATES.LEVEL_COMPLETE]: document.getElementById("overlay-level-complete"),
     [GAME_STATES.GAMEOVER]: document.getElementById("overlay-gameover"),
   };
 
@@ -77,6 +79,9 @@ function createUI() {
       if (mode === GAME_STATES.GAMEOVER) {
         finalScoreEl.textContent = String(finalScore);
       }
+      if (mode === GAME_STATES.LEVEL_COMPLETE && lcScoreEl) {
+        lcScoreEl.textContent = String(finalScore);
+      }
     },
   };
 }
@@ -121,10 +126,15 @@ async function bootstrap() {
     game.states.set(GAME_STATES.MENU);
   });
 
-  // Pause & Game Over navigation
+  // Pause, Level Complete & Game Over navigation
   document.getElementById("resume-btn").addEventListener("click", () => game.resume());
-  document.getElementById("restart-btn").addEventListener("click", () => game.start());
+  document.getElementById("restart-btn").addEventListener("click", () => game.restartLevel());
   document.getElementById("pause-menu-btn").addEventListener("click", () => {
+    game.states.set(GAME_STATES.MENU);
+  });
+  document.getElementById("next-level-btn").addEventListener("click", () => game.nextLevel());
+  document.getElementById("lc-restart-btn").addEventListener("click", () => game.restartLevel());
+  document.getElementById("lc-menu-btn").addEventListener("click", () => {
     game.states.set(GAME_STATES.MENU);
   });
   document.getElementById("play-again-btn").addEventListener("click", () => game.start());

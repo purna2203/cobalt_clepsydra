@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +9,7 @@
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/ui.css" />
 </head>
+
 <body>
   <div id="app">
     <header class="hud" aria-label="Game status">
@@ -71,15 +73,18 @@
           <div class="howto-grid">
             <div class="howto-card">
               <h3>Controls</h3>
-              <p><strong>Arrow Keys</strong> or <strong>A / D</strong> to run, <strong>W / Up / Space</strong> to jump. Press <strong>P</strong> to pause.</p>
+              <p><strong>Arrow Keys</strong> or <strong>A / D</strong> to run, <strong>W / Up / Space</strong> to jump.
+                Press <strong>P</strong> to pause.</p>
             </div>
             <div class="howto-card">
               <h3>Water-Drip Mechanism</h3>
-              <p>Luminous <strong>cobalt drops</strong> drip from the mine ceiling. Catching each drop refills your clepsydra timer and awards points.</p>
+              <p>Luminous <strong>cobalt drops</strong> drip from the mine ceiling. Catching each drop refills your
+                clepsydra timer and awards points.</p>
             </div>
             <div class="howto-card">
               <h3>Objectives</h3>
-              <p>Score points to advance through the deep-crust levels. Avoid rotating <strong>hazard shards</strong> that drain precious time from your vessel.</p>
+              <p>Score points to advance through the deep-crust levels. Avoid rotating <strong>hazard shards</strong>
+                that drain precious time from your vessel.</p>
             </div>
           </div>
           <div class="panel-actions">
@@ -129,8 +134,22 @@
           </div>
           <div class="menu-buttons">
             <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
-            <button id="restart-btn" class="btn btn-secondary" type="button">Restart</button>
+            <button id="restart-btn" class="btn btn-secondary" type="button">Restart Level</button>
             <button id="pause-menu-btn" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Screen -->
+      <div id="overlay-level-complete" class="overlay" role="dialog" aria-label="Level Complete">
+        <div class="panel">
+          <h2>Level Complete!</h2>
+          <p class="panel-subtitle">Vessel balanced and gate unlocked. Score: <strong
+              id="level-complete-score">0</strong></p>
+          <div class="menu-buttons">
+            <button id="next-level-btn" class="btn btn-primary" type="button">Next Level</button>
+            <button id="lc-restart-btn" class="btn btn-secondary" type="button">Restart Level</button>
+            <button id="lc-menu-btn" class="btn btn-ghost" type="button">Main Menu</button>
           </div>
         </div>
       </div>
@@ -182,4 +201,5 @@
 
   <script type="module" src="js/main.js"></script>
 </body>
+
 </html>

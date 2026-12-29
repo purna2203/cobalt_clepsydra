@@ -53,22 +53,23 @@ export class Game {
           this.score += 25;
           this.audio.playLevelUp();
 
-          // Unlock & advance to Level 2 when Level 1 rebound + gate objective is met
+          // Unlock & show Level Complete when Level 1 rebound + gate objective is met
           if (this.currentLevelNumber === 1 && this.reboundCatches >= this.reboundGoal) {
             this.unlockedLevel = 2;
-            this.currentLevelNumber = 2;
-            this.reboundCatches = 0;
-            this.reboundGoal = 5;
-            this.gates.setLevelDifficulty(2);
-            this.siphon.reset();
             this.score += 50;
-            this.timeLeft = Math.min(this.config.gameplay.initialTime, this.timeLeft + 15);
+            if (this.rafId !== null) {
+              cancelAnimationFrame(this.rafId);
+              this.rafId = null;
+            }
+            this.states.set(GAME_STATES.LEVEL_COMPLETE, { finalScore: this.score });
           } else if (this.currentLevelNumber === 2 && this.reboundCatches >= this.reboundGoal) {
-            // Level 2 completion bonus
+            // Level 2 completion celebration
             this.score += 100;
-            this.timeLeft = Math.min(this.config.gameplay.initialTime, this.timeLeft + 20);
-            this.reboundCatches = 0;
-            this.siphon.reset();
+            if (this.rafId !== null) {
+              cancelAnimationFrame(this.rafId);
+              this.rafId = null;
+            }
+            this.states.set(GAME_STATES.LEVEL_COMPLETE, { finalScore: this.score });
           }
         },
         onFail: () => {
@@ -121,7 +122,38 @@ export class Game {
 
   pause() {
     if (!this.states.is(GAME_STATES.PLAYING)) return;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
     this.states.set(GAME_STATES.PAUSED);
+  }
+
+  restartLevel() {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.timeLeft = this.config.gameplay.initialTime;
+    this.reboundCatches = 0;
+    this.reboundGoal = this.currentLevelNumber === 1 ? 3 : 5;
+    this.player.reset();
+    this.obstacles.reset();
+    this.bumpers.reset();
+    this.gates.reset();
+    this.gates.setLevelDifficulty(this.currentLevelNumber);
+    this.magneticOres.reset();
+    this.siphon.reset();
+
+    this.states.set(GAME_STATES.PLAYING);
+    this.ui.updateHud(this.getRenderState());
+    this.lastTime = performance.now();
+    this.loop(this.lastTime);
+  }
+
+  nextLevel() {
+    this.currentLevelNumber = Math.min(2, this.unlockedLevel);
+    this.restartLevel();
   }
 
   resume() {
