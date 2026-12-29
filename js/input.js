@@ -3,14 +3,21 @@ export class InputManager {
     this.keys = new Set();
     this.jumpQueued = false;
     this.onPauseToggle = null;
+    this.onFlowAdjust = null;
 
     this.handleKeyDown = (event) => {
       const key = event.key.toLowerCase();
-      if (["arrowleft", "arrowright", "arrowup", " ", "a", "d", "w", "p"].includes(key)) {
+      if (["arrowleft", "arrowright", "arrowup", " ", "a", "d", "w", "p", "q", "e"].includes(key)) {
         event.preventDefault();
       }
       if (key === "p" && !this.keys.has(key) && this.onPauseToggle) {
         this.onPauseToggle();
+      }
+      if ((key === "q" || key === "-" || key === "[") && this.onFlowAdjust) {
+        this.onFlowAdjust(-10);
+      }
+      if ((key === "e" || key === "=" || key === "]") && this.onFlowAdjust) {
+        this.onFlowAdjust(10);
       }
       if (
         (key === "arrowup" || key === "w" || key === " ") &&

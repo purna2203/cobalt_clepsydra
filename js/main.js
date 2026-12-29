@@ -9,6 +9,7 @@ function createUI() {
   const scoreEl = document.getElementById("score-value");
   const timeEl = document.getElementById("time-value");
   const levelEl = document.getElementById("level-value");
+  const flowEl = document.getElementById("flow-value");
   const finalScoreEl = document.getElementById("final-score");
 
   const overlays = {
@@ -24,6 +25,9 @@ function createUI() {
       scoreEl.textContent = String(state.score);
       timeEl.textContent = String(Math.ceil(state.timeLeft));
       levelEl.textContent = String(state.level);
+      if (flowEl && state.siphon) {
+        flowEl.textContent = `${Math.round(state.siphon.flowRate)}%`;
+      }
     },
     setMode(mode, finalScore = 0) {
       Object.values(overlays).forEach((el) => el?.classList.remove("is-visible"));
@@ -92,6 +96,18 @@ async function bootstrap() {
   const muteBtn = document.getElementById("mute-btn");
   const sfxToggle = document.getElementById("sfx-toggle");
   const volumeRange = document.getElementById("volume-range");
+
+  // Siphon flow controls
+  document.getElementById("flow-dec-btn").addEventListener("click", () => {
+    game.siphon.adjustFlow(-10);
+    ui.updateHud(game.getRenderState());
+    renderer.render(game.getRenderState());
+  });
+  document.getElementById("flow-inc-btn").addEventListener("click", () => {
+    game.siphon.adjustFlow(10);
+    ui.updateHud(game.getRenderState());
+    renderer.render(game.getRenderState());
+  });
 
   const syncAudioUI = () => {
     muteBtn.textContent = audio.enabled ? "SFX: ON" : "SFX: OFF";

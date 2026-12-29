@@ -66,6 +66,11 @@ export class Renderer {
     this.drawIndustrialStructures(ctx, w, h);
     this.drawRockyWalls(ctx, w, h);
 
+    // 2.5 Siphon System: Two connected cobalt vessels with real-time water levels
+    if (state.siphon) {
+      this.drawSiphonVessels(ctx, state.siphon, w);
+    }
+
     // 3. Interactive Object Layer: Cobalt drops, hazards & player basin
     this.drawInteractiveObjects(ctx, state);
 
@@ -215,6 +220,127 @@ export class Renderer {
       ctx.fill();
       ctx.restore();
     }
+  }
+
+  drawSiphonVessels(ctx, siphon, w) {
+    const vesselW = 58;
+    const vesselH = 112;
+    const leftX = 148;
+    const rightX = w - 148 - vesselW;
+    const topY = 74;
+
+    // Arching metallic siphon pipe connecting Vessel A -> Vessel B
+    const p0 = { x: leftX + vesselW, y: topY + 26 };
+    const p1 = { x: leftX + vesselW + 120, y: topY - 26 };
+    const p2 = { x: rightX - 120, y: topY - 26 };
+    const p3 = { x: rightX, y: topY + 34 };
+
+    ctx.save();
+    ctx.strokeStyle = "#3c4d63";
+    ctx.lineWidth = 10;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(0, 212, 255, 0.25)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+    ctx.stroke();
+
+    // Animated siphon water drips along the Bezier pipe
+    for (const d of siphon.drips) {
+      const t = d.t;
+      const mt = 1 - t;
+      const x =
+        mt * mt * mt * p0.x +
+        3 * mt * mt * t * p1.x +
+        3 * mt * t * t * p2.x +
+        t * t * t * p3.x;
+      const y =
+        mt * mt * mt * p0.y +
+        3 * mt * mt * t * p1.y +
+        3 * mt * t * t * p2.y +
+        t * t * t * p3.y;
+
+      ctx.fillStyle = "#7cf2ff";
+      ctx.shadowColor = "rgba(0, 212, 255, 0.85)";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(x, y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Flow rate badge on the center of the pipe
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 18, 36, 0.88)";
+    ctx.strokeStyle = "rgba(0, 212, 255, 0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(w / 2 - 48, topY - 12, 96, 24, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#8ceeff";
+    ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`FLOW ${Math.round(siphon.flowRate)}%`, w / 2, topY);
+    ctx.restore();
+
+    // Helper to draw each glass/metallic vessel
+    const drawVessel = (x, y, levelPct, label) => {
+      const clamped = Math.max(0, Math.min(100, levelPct));
+      const fillH = ((vesselH - 12) * clamped) / 100;
+      const fillY = y + vesselH - 6 - fillH;
+
+      // Glass interior
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 20, 42, 0.72)";
+      ctx.beginPath();
+      ctx.roundRect(x, y, vesselW, vesselH, 10);
+      ctx.fill();
+      ctx.clip();
+
+      // Cobalt water level with gentle wave
+      if (fillH > 0) {
+        const grad = ctx.createLinearGradient(x, fillY, x, y + vesselH);
+        grad.addColorStop(0, "#66f0ff");
+        grad.addColorStop(0.35, "#00b8ff");
+        grad.addColorStop(1, "#1242a8");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(x, y + vesselH);
+        ctx.lineTo(x, fillY);
+        const wave = Math.sin(this.time * 3.5 + x * 0.05) * 3;
+        ctx.quadraticCurveTo(x + vesselW / 2, fillY + wave, x + vesselW, fillY);
+        ctx.lineTo(x + vesselW, y + vesselH);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Metallic rim & caps
+      ctx.strokeStyle = "#5c7596";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(x, y, vesselW, vesselH, 10);
+      ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = "#eaf6ff";
+      ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, x + vesselW / 2, y - 9);
+      ctx.fillText(`${Math.round(clamped)}%`, x + vesselW / 2, y + vesselH / 2 + 4);
+    };
+
+    drawVessel(leftX, topY, siphon.vesselA, "VESSEL A");
+    drawVessel(rightX, topY, siphon.vesselB, "VESSEL B");
   }
 
   drawInteractiveObjects(ctx, state) {

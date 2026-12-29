@@ -14,6 +14,7 @@ export class Game {
     this.player = new Player(config.gameplay, this.bounds);
     this.obstacles = new ObstacleManager(config.gameplay, this.bounds);
     this.levels = new LevelManager(levels, config.gameplay.spawnInterval);
+    this.siphon = new SiphonSystem();
     this.states = new GameStateManager(GAME_STATES.MENU);
 
     this.score = 0;
@@ -32,6 +33,11 @@ export class Game {
         this.resume();
       }
     };
+
+    this.input.onFlowAdjust = (delta) => {
+      this.siphon.adjustFlow(delta);
+      this.ui.updateHud(this.getRenderState());
+    };
   }
 
   getRenderState() {
@@ -41,6 +47,7 @@ export class Game {
       level: this.levels.current.level,
       player: this.player.getRect(),
       obstacles: this.obstacles.items,
+      siphon: this.siphon.getState(),
     };
   }
 
@@ -54,6 +61,7 @@ export class Game {
     this.player.reset();
     this.obstacles.reset();
     this.levels.reset();
+    this.siphon.reset();
 
     this.states.set(GAME_STATES.PLAYING);
     this.ui.updateHud(this.getRenderState());
@@ -113,6 +121,8 @@ export class Game {
       this.audio.playTone(340, 0.09, "triangle");
     }
 
+    this.siphon.update(dt);
+
     this.obstacles.update(dt, levelDef, this.player.getRect(), {
       onDropCatch: () => {
         this.score += g.pointsPerDrop;
@@ -130,4 +140,5 @@ export class Game {
 import { Player } from "./player.js";
 import { ObstacleManager } from "./obstacles.js";
 import { LevelManager } from "./levels.js";
+import { SiphonSystem } from "./siphon.js";
 import { GameStateManager, GAME_STATES } from "./states.js";
