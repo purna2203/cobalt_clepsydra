@@ -22,6 +22,10 @@ export class Game {
 
     this.score = 0;
     this.timeLeft = config.gameplay.initialTime;
+    this.currentLevelNumber = 1;
+    this.unlockedLevel = 1;
+    this.reboundCatches = 0;
+    this.reboundGoal = 3;
     this.rafId = null;
     this.lastTime = 0;
 
@@ -48,6 +52,24 @@ export class Game {
         onOpen: () => {
           this.score += 25;
           this.audio.playLevelUp();
+
+          // Unlock & advance to Level 2 when Level 1 rebound + gate objective is met
+          if (this.currentLevelNumber === 1 && this.reboundCatches >= this.reboundGoal) {
+            this.unlockedLevel = 2;
+            this.currentLevelNumber = 2;
+            this.reboundCatches = 0;
+            this.reboundGoal = 5;
+            this.gates.setLevelDifficulty(2);
+            this.siphon.reset();
+            this.score += 50;
+            this.timeLeft = Math.min(this.config.gameplay.initialTime, this.timeLeft + 15);
+          } else if (this.currentLevelNumber === 2 && this.reboundCatches >= this.reboundGoal) {
+            // Level 2 completion bonus
+            this.score += 100;
+            this.timeLeft = Math.min(this.config.gameplay.initialTime, this.timeLeft + 20);
+            this.reboundCatches = 0;
+            this.siphon.reset();
+          }
         },
         onFail: () => {
           this.audio.playTone(170, 0.16, "sawtooth");
@@ -60,7 +82,10 @@ export class Game {
     return {
       score: this.score,
       timeLeft: this.timeLeft,
-      level: this.levels.current.level,
+      level: this.currentLevelNumber,
+      unlockedLevel: this.unlockedLevel,
+      reboundCatches: this.reboundCatches,
+      reboundGoal: this.reboundGoal,
       player: this.player.getRect(),
       obstacles: this.obstacles.items,
       bumpers: this.bumpers.bumpers,
@@ -77,6 +102,9 @@ export class Game {
     }
     this.score = 0;
     this.timeLeft = this.config.gameplay.initialTime;
+    this.currentLevelNumber = 1;
+    this.reboundCatches = 0;
+    this.reboundGoal = 3;
     this.player.reset();
     this.obstacles.reset();
     this.bumpers.reset();
@@ -125,11 +153,9 @@ export class Game {
 
   update(dt) {
     const g = this.config.gameplay;
-    const { levelDef, leveledUp } = this.levels.getLevelForScore(this.score);
-    if (leveledUp) {
-      this.gates.setLevelDifficulty(levelDef.level);
-      this.audio.playLevelUp();
-    }
+    const levelDef =
+      this.levels.levels.find((l) => l.level === this.currentLevelNumber) ||
+      this.levels.current;
 
     this.timeLeft = Math.max(0, this.timeLeft - dt);
     if (this.timeLeft <= 0) {
@@ -181,8 +207,11 @@ export class Game {
 
     this.obstacles.update(dt, levelDef, this.player.getRect(), {
       onDropCatch: (drop) => {
-        // Rebound requirement: only rebounded drops grant full points
+        // Rebound requirement: only rebounded drops grant full points & count toward level goal
         const rebounded = (drop.bounces ?? 0) >= 1;
+        if (rebounded) {
+          this.reboundCatches += 1;
+        }
         this.score += rebounded ? g.pointsPerDrop : Math.floor(g.pointsPerDrop * 0.2);
         this.timeLeft = Math.min(
           g.initialTime,
