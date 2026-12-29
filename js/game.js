@@ -127,6 +127,7 @@ export class Game {
     const g = this.config.gameplay;
     const { levelDef, leveledUp } = this.levels.getLevelForScore(this.score);
     if (leveledUp) {
+      this.gates.setLevelDifficulty(levelDef.level);
       this.audio.playLevelUp();
     }
 

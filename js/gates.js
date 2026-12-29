@@ -40,6 +40,16 @@ export class GateManager {
       g.openProgress = 0;
       g.status = "locked";
       g.feedbackTimer = 0;
+      g.minTarget = 45;
+      g.maxTarget = 75;
+    }
+  }
+
+  setLevelDifficulty(level) {
+    const isLevel2 = level >= 2;
+    for (const g of this.gates) {
+      g.minTarget = isLevel2 ? 52 : 45;
+      g.maxTarget = isLevel2 ? 68 : 75;
     }
   }
 
