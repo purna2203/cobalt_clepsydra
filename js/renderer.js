@@ -257,35 +257,88 @@ export class Renderer {
       ctx.restore();
     }
 
-    // Player industrial clepsydra basin
+    // Player animated underground cobalt miner
     const p = state.player;
+    const facing = p.facing ?? 1;
+    const anim = p.animTime ?? 0;
+    const isRunning = p.state === "run";
+    const bob = isRunning ? Math.abs(Math.sin(anim)) * 3 : Math.sin(anim) * 1.2;
+    const legSwing = isRunning ? Math.sin(anim) * 7 : 0;
+
+    // Movement dust puffs
+    if (Array.isArray(p.particles)) {
+      for (const pt of p.particles) {
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = `rgba(124, 242, 255, ${alpha * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     ctx.save();
-    ctx.shadowColor = "rgba(0, 212, 255, 0.55)";
-    ctx.shadowBlur = 18;
+    ctx.translate(p.x + p.width / 2, p.y + p.height);
+    ctx.scale(facing * (p.squashX ?? 1), p.squashY ?? 1);
+    ctx.translate(0, -p.height - bob);
 
-    // Metallic hull
-    const hull = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.height);
-    hull.addColorStop(0, "#51657d");
-    hull.addColorStop(0.5, "#26364a");
-    hull.addColorStop(1, "#16202e");
-    ctx.fillStyle = hull;
-    ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.width, p.height, 8);
-    ctx.fill();
-    ctx.restore();
-
-    // Glowing cobalt fluid core inside the basin
+    // Back-mounted glowing cobalt clepsydra canister
+    ctx.fillStyle = "#26364a";
+    ctx.fillRect(-16, 20, 10, 24);
     ctx.fillStyle = "#00d4ff";
+    ctx.shadowColor = "rgba(0, 212, 255, 0.7)";
+    ctx.shadowBlur = 10;
+    ctx.fillRect(-14, 24, 6, 16);
+    ctx.shadowBlur = 0;
+
+    // Animated legs / mining boots
+    ctx.fillStyle = "#1d2c40";
+    ctx.fillRect(-8 + legSwing * 0.6, 42, 7, 14);
+    ctx.fillRect(2 - legSwing * 0.6, 42, 7, 14);
+    ctx.fillStyle = "#485d75";
+    ctx.fillRect(-9 + legSwing * 0.6, 52, 9, 6);
+    ctx.fillRect(1 - legSwing * 0.6, 52, 9, 6);
+
+    // Torso (dark blue & metallic grey mining suit)
+    ctx.fillStyle = "#1b3a68";
     ctx.beginPath();
-    ctx.roundRect(p.x + 8, p.y + 5, p.width - 16, p.height - 10, 4);
+    ctx.roundRect(-10, 19, 20, 25, 6);
+    ctx.fill();
+    ctx.strokeStyle = "#5c7596";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Glowing cyan chest core
+    ctx.fillStyle = "#7cf2ff";
+    ctx.fillRect(-3, 25, 8, 6);
+
+    // Helmet
+    ctx.fillStyle = "#2d7dff";
+    ctx.beginPath();
+    ctx.arc(0, 12, 11, Math.PI, 0, false);
+    ctx.lineTo(11, 16);
+    ctx.lineTo(-11, 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#9fd8ff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Headlamp & subtle cyan beam
+    ctx.fillStyle = "#d6fbff";
+    ctx.fillRect(8, 8, 5, 5);
+    const beam = ctx.createLinearGradient(13, 10, 95, 10);
+    beam.addColorStop(0, "rgba(124, 242, 255, 0.3)");
+    beam.addColorStop(1, "rgba(124, 242, 255, 0)");
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(13, 7);
+    ctx.lineTo(95, -18);
+    ctx.lineTo(95, 36);
+    ctx.lineTo(13, 14);
+    ctx.closePath();
     ctx.fill();
 
-    // Rim highlight
-    ctx.strokeStyle = "#8ceeff";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.width, p.height, 8);
-    ctx.stroke();
+    ctx.restore();
   }
 
   drawForeground(ctx, w, h) {

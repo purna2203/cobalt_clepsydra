@@ -1,8 +1,3 @@
-import { Player } from "./player.js";
-import { ObstacleManager } from "./obstacles.js";
-import { LevelManager } from "./levels.js";
-import { GameStateManager, GAME_STATES } from "./states.js";
-
 export class Game {
   constructor({ config, levels, renderer, input, audio, ui }) {
     this.config = config;
@@ -112,7 +107,11 @@ export class Game {
     }
 
     const axis = this.input.getHorizontalAxis();
-    this.player.update(dt, axis);
+    const jumpPressed = this.input.consumeJump();
+    const didJump = this.player.update(dt, axis, jumpPressed);
+    if (didJump) {
+      this.audio.playTone(340, 0.09, "triangle");
+    }
 
     this.obstacles.update(dt, levelDef, this.player.getRect(), {
       onDropCatch: () => {
@@ -127,3 +126,8 @@ export class Game {
     });
   }
 }
+
+import { Player } from "./player.js";
+import { ObstacleManager } from "./obstacles.js";
+import { LevelManager } from "./levels.js";
+import { GameStateManager, GAME_STATES } from "./states.js";

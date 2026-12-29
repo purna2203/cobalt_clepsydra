@@ -1,15 +1,22 @@
 export class InputManager {
   constructor() {
     this.keys = new Set();
+    this.jumpQueued = false;
     this.onPauseToggle = null;
 
     this.handleKeyDown = (event) => {
       const key = event.key.toLowerCase();
-      if (["arrowleft", "arrowright", " ", "a", "d", "p"].includes(key)) {
+      if (["arrowleft", "arrowright", "arrowup", " ", "a", "d", "w", "p"].includes(key)) {
         event.preventDefault();
       }
-      if ((key === "p" || key === " ") && !this.keys.has(key) && this.onPauseToggle) {
+      if (key === "p" && !this.keys.has(key) && this.onPauseToggle) {
         this.onPauseToggle();
+      }
+      if (
+        (key === "arrowup" || key === "w" || key === " ") &&
+        !this.keys.has(key)
+      ) {
+        this.jumpQueued = true;
       }
       this.keys.add(key);
     };
@@ -34,5 +41,10 @@ export class InputManager {
     const right = this.keys.has("arrowright") || this.keys.has("d");
     return (right ? 1 : 0) - (left ? 1 : 0);
   }
-}
 
+  consumeJump() {
+    const jumped = this.jumpQueued;
+    this.jumpQueued = false;
+    return jumped;
+  }
+}
