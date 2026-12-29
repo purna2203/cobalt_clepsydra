@@ -73,7 +73,11 @@ export class Game {
           }
         },
         onFail: () => {
-          this.audio.playTone(170, 0.16, "sawtooth");
+          this.audio.playGateFail();
+          this.timeLeft = Math.max(0, this.timeLeft - 5);
+          if (this.timeLeft <= 0) {
+            this.gameOver();
+          }
         },
       });
     };
